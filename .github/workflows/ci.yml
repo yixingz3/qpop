@@ -17,7 +17,10 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # ubuntu-latest is now the ubuntu-26.04 image, and setup-python has no Python 3.9 build for it
+    # ("The version '3.9' with architecture 'x64' was not found for Ubuntu 26.04"). The 3.9 leg stays
+    # on ubuntu-24.04, the image it last passed on, for as long as pyproject.toml says >=3.9.
+    runs-on: ${{ matrix.python-version == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
