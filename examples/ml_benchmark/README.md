@@ -63,4 +63,4 @@ final record.
 ## See also
 - The method — [`auditable-research`](../../skills/auditable-research/SKILL.md)
 - The ledger API — [`forward_qpop`](../../src/forward_qpop/README.md)
-- The OAR benchmark — the paper, [`research/`](../../research)
+- The over-admission rate (OAR), a metric defined in the paper — [`research/`](../../research)

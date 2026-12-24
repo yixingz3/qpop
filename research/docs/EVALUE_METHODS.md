@@ -134,7 +134,8 @@ ordinary domain-specific payload, hashed like every other frozen field):
 
    Every trigger id named here must already be in the admission's `exit_triggers`
    contract — an unregistered id is a loud `EvalueLedgerError`, not a silent no-op.
-3. **`forward-qpop evalue <ledger.jsonl>`** (or `run_ledger_evalue()` from Python) walks
+3. **`forward-qpop evalue <ledger.jsonl>`** (or `run_ledger_evalue()` from Python; both are
+   [in `main`, not in PyPI 0.1.2](../../README.md#what-pypi-has-and-what-needs-main)) walks
    the ledger, replays each hypothesis's `trigger_checks` stream through its own
    `SequentialTriggerTest`, and reports the merged e-value, the `1/α` threshold
    (`--alpha`, default `0.05`), and the decision (`continue` / `falsified`). Hypotheses
@@ -163,6 +164,7 @@ ordinary domain-specific payload, hashed like every other frozen field):
    after-the-fact narrative.
 
 ```bash
+# not in PyPI 0.1.2: install from the repository first
 forward-qpop evalue ledger.jsonl                       # table report, default alpha=0.05
 forward-qpop evalue ledger.jsonl --alpha 0.1 --json     # JSON report to stdout
 forward-qpop evalue ledger.jsonl --out report.json      # also write the JSON report to a file
@@ -192,6 +194,28 @@ mismatch), plus CLI-level table/JSON/`--out`/failure-exit-code coverage.
   the admission entry the way `p0`/`p1`/`combine` are. Treat the reporting `alpha` as
   operationally pre-registered in the surrounding process (e.g. a fixed project-wide
   default) rather than picked after seeing the data.
+- **Repeating triggers can raise the error rate above `α` (measured December 24, 2026)** — the
+  guarantee needs the conditional null stated above, `P(fire_t = 1 | past) <= p0`, with no
+  re-counting of a persistent fired state. This is what breaking that assumption cost in one
+  simulated setting: one trigger, `p0 = 0.1`, `p1 = 0.6`, `α = 0.05`, 252 steps, 1,000 true-thesis
+  streams per figure. Fires came from a two-state Markov chain whose long-run fire rate is exactly
+  `p0` and whose lag-1 autocorrelation is `rho`. False-"Falsified" rate, with Wilson 95% intervals:
+  - `rho = 0` (the assumption holds): 2.2% (1.5% to 3.3%)
+  - `rho = 0.1`: 3.5% (2.5% to 4.8%)
+  - `rho = 0.2`: 7.2% (5.8% to 9.0%)
+  - `rho = 0.4`: 12.5% (10.6% to 14.7%)
+
+  Averaging does not repair this. With four triggers, independent of each other, the rate was 3.1%
+  (2.2% to 4.4%) at `rho = 0` and 26.4% (23.8% to 29.2%) at `rho = 0.4`. Checking less often helped:
+  one trigger at `rho = 0.4`, recorded only at every third step, gave 3.6% (2.6% to 4.9%). That is a
+  result for this one setting, not a guarantee. This is one stylized model; it does not say how
+  strongly real triggers repeat. If yours can stay fired from one check to the next, a registered
+  `p0` (below `p1`) that also covers the rate right after a fire keeps to the null, but each fire
+  then counts for less, so a broken thesis takes more fires to detect. Recording a fire only when it
+  starts has a larger cost: a trigger that fires once and stays fired then counts as one fire. At
+  these settings one fire multiplies `e` by 6, the threshold is 20, and the test never reaches
+  *Falsified*. The power of these three changes was not measured. Reproduce the figures with
+  [`repro/dependence_stress.py`](../../repro/dependence_stress.py).
 - **The `"evalue"` / `"trigger_checks"` fields are a convention, not schema-enforced** —
   `schemas/qpop_entry.schema.json` permits them (no `additionalProperties: false` at the
   top level) but doesn't require or validate their shape; malformed input is caught by
