@@ -6,13 +6,13 @@ PY ?= python
 
 help:
 	@echo "qpop targets:"
-	@echo "  make test                 run the test suite (pytest; 27 ledger/anchor + 5 schema tests)"
+	@echo "  make test                 run the test suite (needs pytest; schema tests also need jsonschema)"
 	@echo "  make verify-sample        verify the bundled synthetic ledger's hash chain"
 	@echo "  make tamper               demo: edit a frozen field and watch verification fail"
 	@echo "  make validate             validate data/synthetic/* against schemas/ (needs jsonschema)"
 	@echo "  make anchor-demo          write + verify a LOCAL anchor manifest for the sample"
 	@echo "  make external-anchor-demo submit + verify an EXTERNAL (OpenTimestamps) anchor"
-	@echo "                            (needs network + 'pip install forward-qpop[anchor]')"
+	@echo "                            (needs network + 'pip install opentimestamps-client')"
 	@echo "  make demo                 verify-sample + explain what the chain does / does not prove"
 	@echo "  make paper                build research/paper/paper.pdf (needs pdflatex + bibtex)"
 
