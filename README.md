@@ -10,7 +10,7 @@ in a tamper-evident ledger, is the point.
 
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue)
-![status: v0.1](https://img.shields.io/badge/status-v0.1-lightgrey)
+![package: 0.1.2](https://img.shields.io/badge/package-0.1.2-lightgrey)
 <!-- ![GitHub stars](https://img.shields.io/github/stars/yixingz3/qpop) -->
 
 </div>
@@ -76,7 +76,8 @@ verify: OK — 1 entry, chain intact
 ```
 
 "2 of 3 rejected" is the feature, not a bug — **no action** is the correct, modal outcome. No Claude
-Code? `pip install forward-qpop` gives you the same ledger from the command line (see [Learn more](#learn-more)).
+Code? `pip install forward-qpop` gives you the hash-chained ledger and the local anchor from the command line. Some
+commands on this page need the repository version: see [what PyPI has and what needs `main`](#what-pypi-has-and-what-needs-main).
 
 ## Commands
 
@@ -98,22 +99,46 @@ needs an anchored head (`anchor` / `--expected-head`).
 
 | Area | Status |
 |---|---|
-| Claude Code plugin discipline (`auditable-research` + `/qpop:*`) | **Working — v0.1** |
-| Hash-chained Python ledger (`forward_qpop`) + CLI | **Working** (98 tests collected: 97 passed, 1 network test skipped by default) |
-| Sequential trigger test (`evalue`) — per-hypothesis anytime-valid rule wired to the ledger (`forward-qpop evalue`); guarantee holds in registered (fixed-membership) mode under stated assumptions (WI-40/44/45/46 hardening: single verified-snapshot replay, lifecycle validation at write and replay, derived-snapshot sidecar, log-space sup-decision latching, alias-safe paths, outcome-independent reporting assumption); no book-wide multiplicity control | **Working — per-hypothesis scope** (25 e-process + 45 ledger-integration tests) — e-value / Ville, [methods note](research/docs/EVALUE_METHODS.md) |
+| Claude Code plugin discipline (`auditable-research` + `/qpop:*`) | **Working** — plugin version 0.1.2 |
+| Hash-chained Python ledger (`forward_qpop`) + CLI | **Working** — run `make test` from a clone; one live-network test is skipped by default |
+| Sequential trigger test (`evalue`) — per-hypothesis anytime-valid rule wired to the ledger (`forward-qpop evalue`); guarantee holds in registered (fixed-membership) mode under stated assumptions (WI-40/44/45/46 hardening: single verified-snapshot replay, lifecycle validation at write and replay, derived-snapshot sidecar, log-space sup-decision latching, alias-safe paths, outcome-independent reporting assumption); no book-wide multiplicity control | **Working — per-hypothesis scope** (25 e-process + 45 ledger-integration tests) — e-value / Ville, [methods note](research/docs/EVALUE_METHODS.md); [in `main`, not in PyPI 0.1.2](#what-pypi-has-and-what-needs-main) |
 | Local anchor manifest (`anchor` / `verify-anchor`) | **Working** — manifest + drift-detection + git / local OpenTimestamps stamp |
-| External timestamp anchor (`anchor external` / `verify-external`) | **Working — manual/opt-in by design** (WI-30, 2026-07-09; not an auto-hook on ledger writes) — submits to OpenTimestamps, sidecar receipt + drift-detection ([details](#external-anchor-what-it-proves-and-what-it-doesnt)) |
+| External timestamp anchor (`anchor external` / `verify-external`) | **Working — manual/opt-in by design** (WI-30, 2026-07-09; not an auto-hook on ledger writes) — submits to OpenTimestamps, sidecar receipt + drift-detection ([details](#external-anchor-what-it-proves-and-what-it-doesnt)); [in `main`, not in PyPI 0.1.2](#what-pypi-has-and-what-needs-main) |
 | JSON Schemas for cards / entries / runs | **Included** ([`schemas/`](schemas)) |
 | Synthetic fixtures + worked examples | **Included** ([`examples/`](examples)) |
 | Methods paper — theory + pilot evidence | **Included** ([PDF](research/paper/paper.pdf)) |
 | Full `SOURCE → GATE → EVALUATE` engine (AI-supply-chain) | **Specified** — interfaces/contracts in [`src/`](src); the reference implementation is private and being generalized |
-| PyPI package (`forward-qpop`) | **Published** — `pip install forward-qpop` |
+| PyPI package (`forward-qpop`) | **Published** — `pip install forward-qpop` installs 0.1.2 (June 28, 2026): [the ledger and the local anchor](#what-pypi-has-and-what-needs-main) |
 | Forward performance results | **Pending — not claimed** |
 
 Nothing here is finance-specific: the discipline and the ledger are domain-agnostic, and finance is a
 deliberately *adversarial* testbed. The same flow fits an agentic literature review or an
 [ML-eval claim](examples/ml_benchmark) — and the metric the ablations measure, the **over-admission
-rate** (how often an agent admits plausible-but-weak ideas), is itself a reusable reliability benchmark.
+rate** (how often an agent admits plausible-but-weak ideas), is defined in the paper as a metric that other
+domains can reuse. It is a metric, not a benchmark: no benchmark dataset or leaderboard is released here.
+
+### What PyPI has and what needs `main`
+
+The newest version on PyPI is 0.1.2, from June 28, 2026. Later work is in `main` only.
+
+| Command or check | PyPI 0.1.2 | `main` |
+|---|---|---|
+| `register`, `update`, `close`, `show`, `verify` | ✅ | ✅ |
+| `anchor`, `verify-anchor` (local manifest) | ✅ | ✅ |
+| Stricter write checks: an id is used once; `update` and `close` need one open entry | ❌ | ✅ |
+| `anchor external`, `verify-external`, the `anchor` extra | ❌ | ✅ |
+| `evalue`, including `--expected-head` | ❌ | ✅ |
+
+For everything in the `main` column, run `python scripts/qpop.py …` from a clone, or install from the repository:
+
+```bash
+pip uninstall forward-qpop     # only if you already installed it from PyPI
+pip install "forward-qpop[anchor] @ git+https://github.com/yixingz3/qpop"
+```
+
+The first line matters. `main` still carries the version number 0.1.2, so without it pip keeps the PyPI copy and
+reports no error. `forward-qpop --help` shows which one you have: only the repository version lists `evalue`. The
+plugin is installed from `main`.
 
 ## What the ledger proves (and what it doesn't)
 
@@ -149,7 +174,7 @@ the full rationale.
 service) and records the outcome — method, service, digest, submission time, status — in a
 `<ledger>.external-anchor.json` sidecar next to the ledger. `verify-external` re-checks that
 sidecar's digest against the *current* ledger head, so any rewrite after submission is loud, not
-silent:
+silent. Both commands are [in `main`, not in PyPI 0.1.2](#what-pypi-has-and-what-needs-main):
 
 ```bash
 forward-qpop anchor   <ledger>                          # local manifest first (always required)
@@ -159,8 +184,8 @@ forward-qpop verify-external <ledger>                    # detect drift since th
 
 **Route chosen: OpenTimestamps, not Sigstore/Rekor.** Both were evaluated:
 
-- **OpenTimestamps** — one optional dependency (`pip install forward-qpop[anchor]`, wraps
-  `opentimestamps-client`), stdlib-only integration (`subprocess`), and reuses this repo's existing
+- **OpenTimestamps** — one optional dependency (`opentimestamps-client`, the `anchor` extra
+  of the [repository version](#what-pypi-has-and-what-needs-main)), stdlib-only integration (`subprocess`), and reuses this repo's existing
   local `ots_stamp` scaffolding. Honest caveat: a fresh stamp is **"submitted," not yet
   "confirmed"** — the Bitcoin attestation completes over hours, and the receipt is upgradeable
   later with `ots upgrade`.
@@ -174,15 +199,15 @@ calendar server all exit non-zero with a specific message — `anchor external` 
 sidecar claiming success it didn't get. The unit tests exercise this against a faked backend (no
 network needed for `pytest`); a true-network round-trip test exists but only runs when you
 explicitly opt in (`QPOP_TEST_LIVE_OTS=1`) — see [`repro/`](repro) and
-[`tests/test_external_anchor.py`](src/forward_qpop) for both.
+[`tests/test_external_anchor.py`](tests/test_external_anchor.py) for both.
 
 ## Learn more
 
 - **The method** — the 7-step admission ladder (falsifiable claim → deterministic gates → bear-case-first → source tiers → forward pre-registration → forward-not-backtest → on-balance). Auto-applied by the [`auditable-research`](skills/auditable-research/SKILL.md) skill.
 - **Verify the released mechanics** — [`repro/`](repro): tests, tamper demo, schema validation, the anchor round-trip, and the paper build — each with expected output. (For the paper's empirical results, a reader can inspect the released prompts and recompute the reported aggregate arithmetic; the individual empirical decisions are not auditable or re-runnable from this repo — see the paper's *Reproducibility and Release* section.)
 - **Data contracts** — [`schemas/`](schemas): JSON Schema for candidate cards, ledger entries, evidence, exit triggers, and run manifests.
-- **Python library** — `pip install forward-qpop` (or run [`scripts/qpop.py`](scripts/qpop.py) from a clone): the dependency-free ledger + anchor. API in [the package README](src/forward_qpop/README.md).
-- **The paper** — [PDF](research/paper/paper.pdf) / [source](research): theory, pilot evidence, and the **over-admission-rate (OAR)** benchmark. If you build on it, please cite [`CITATION.cff`](CITATION.cff).
+- **Python library** — `pip install forward-qpop` (or run [`scripts/qpop.py`](scripts/qpop.py) from a clone): the dependency-free ledger + local anchor. The external anchor and `evalue` [need `main`](#what-pypi-has-and-what-needs-main). API in [the package README](src/forward_qpop/README.md).
+- **The paper** — [PDF](research/paper/paper.pdf) / [source](research): theory, pilot evidence, and the **over-admission rate (OAR)**, a metric the paper defines. If you build on it, please cite [`CITATION.cff`](CITATION.cff).
 - **Worked examples** — [`examples/`](examples): the AI-supply-chain funnel, a portable [template](examples/template_domain), and a non-finance [ML-benchmark pre-registration](examples/ml_benchmark).
 - **Other agents & roadmap** — the discipline is portable markdown in [`skills/`](skills) (Codex / other agents can adopt it). Next: Codex/Cursor adapters, an MCP server, a LangChain/LangGraph wrapper. (The external timestamp anchor, previously roadmapped as "turnkey Sigstore/Rekor," shipped via OpenTimestamps instead — see [above](#external-anchor-what-it-proves-and-what-it-doesnt) for the tradeoff.)
 

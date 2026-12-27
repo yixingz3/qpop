@@ -266,8 +266,8 @@ class _OTSBackend:
     def submit(self, digest_hex: str) -> dict:
         if not ots_available():
             raise ExternalAnchorError(
-                "`ots` binary not found on PATH -- install the optional extra with "
-                "`pip install forward-qpop[anchor]` (wraps `opentimestamps-client`)."
+                "`ots` binary not found on PATH -- install it with "
+                "`pip install opentimestamps-client`."
             )
         with tempfile.TemporaryDirectory() as td:
             digest_file = Path(td) / "digest.sha256"

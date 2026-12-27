@@ -6,22 +6,28 @@ needs `pdflatex` + `bibtex`. Total time is under a minute, excluding the paper b
 
 `make` targets are shown first; the raw command beneath each works without `make`.
 
-## 1. Ledger + anchor integrity — the core claim (~1s)
+## 1. Ledger + anchor integrity — the core claim (~10s)
 
 ```bash
 make test            # or: python -m pytest -q
 ```
 
-Expected: **`103 passed, 1 skipped`** (incl. 2 synthetic-walkthrough tests) — 9 ledger + 7 local-anchor + 11 external-anchor (WI-19;
-1 skipped by default — a true-network OpenTimestamps round-trip, opt in with
-`QPOP_TEST_LIVE_OTS=1`) + 5 schema tests + 25 e-value module tests (incl. Monte-Carlo Type-I
-checks under all-triggers-report and partial-reporting patterns, the WI-40
-fixed-membership/strict-typing regressions, and the WI-44 selective-reporting demonstration)
-+ 45 e-value ledger-integration tests (frozen commitments, verified-snapshot replay,
-lifecycle validation, sidecar/alias immunity, log-space sup-decision latching,
-trigger checks, sidecar state — WI-29), covering field-tamper, insert, delete, reorder,
-terminal re-registration, tertiary-only blocking, local- and external-anchor drift-detection,
-and schema/fixture validation (with `format: date` enforced).
+Expected: every test passes. One is skipped by default: a live-network OpenTimestamps round-trip, which
+you opt in to with `QPOP_TEST_LIVE_OTS=1`. Without `jsonschema`, the schema tests are skipped too. Run
+`python -m pytest -q -rs` to see each skip and its reason, and `python -m pytest --collect-only -q` to
+list the tests.
+
+The suite covers:
+
+- the ledger: field-tamper, insert, delete, reorder, terminal re-registration, tertiary-only blocking;
+- drift detection for the local and the external anchor (WI-19);
+- the published schemas and fixtures (with `format: date` enforced);
+- the e-value module: Monte-Carlo Type-I checks under all-triggers-report and partial-reporting
+  patterns, the WI-40 fixed-membership/strict-typing regressions, the WI-44 selective-reporting
+  demonstration, and the cost of repeating triggers ([section 7](#7-measure-the-cost-of-repeating-triggers-10s));
+- the e-value ledger integration (WI-29): frozen commitments, verified-snapshot replay, lifecycle
+  validation, sidecar/alias immunity, log-space sup-decision latching, trigger checks, sidecar state;
+- the synthetic walkthrough, the pinned CI actions, and the facts on these public pages.
 
 ## 2. Verify the shipped sample ledger (~1s)
 
@@ -59,7 +65,7 @@ python scripts/qpop.py anchor external data/synthetic/qpop_ledger_sample.jsonl -
 python scripts/qpop.py verify-external data/synthetic/qpop_ledger_sample.jsonl
 ```
 
-Expected (with `pip install forward-qpop[anchor]` installed and network access): a
+Expected (with `pip install opentimestamps-client` done and network access): a
 `<ledger>.external-anchor.json` sidecar with `"status": "submitted"`, then **`external anchor
 OK`**. Without the `ots` client on `PATH` (or offline), the first command exits non-zero with a
 clear "not found" / network-failure message and writes no sidecar — it never silently claims
@@ -83,6 +89,18 @@ make paper           # -> research/paper/paper.pdf
 ```
 
 Expected: a clean 37-page PDF (the v2.1 revision), no undefined references.
+
+## 7. Measure the cost of repeating triggers (~10s)
+
+```bash
+python repro/dependence_stress.py
+```
+
+The sequential trigger test keeps its error rate only if a fire does not make the next fire more
+likely. This seeded simulation breaks that assumption and prints the resulting false-"Falsified"
+rates. Expected: the figures in the Limitations section of
+[`EVALUE_METHODS.md`](../research/docs/EVALUE_METHODS.md#limitations-v1), which a test compares with
+this script.
 
 ---
 

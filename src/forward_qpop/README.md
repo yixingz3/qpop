@@ -9,7 +9,7 @@ chained to its predecessor, so the record proves **what was predicted** and that
 edited, inserted, interior-deleted, or reordered (deleting a *suffix* leaves a valid shorter
 chain — detecting rollback needs an anchored head: `anchor` / `--expected-head`). Proving it was registered *before* an outcome (wall-clock
 time) needs an external anchor — see [`anchor` / `verify-anchor` / `anchor external` /
-`verify-external`](#cli).
+`verify-external`](#cli). The last two are not in PyPI 0.1.2; see [Install](#install).
 
 This is the domain-agnostic core of the **Forward-QPOP** protocol from the methods paper
 *Forward-Registered, Auditable LLM-Assisted Research* — useful for any pre-registered
@@ -24,10 +24,22 @@ work (ML experiments, forecasts, studies), not only the finance testbed in the p
 
 ```bash
 pip install forward-qpop
-
-# optional: adds `opentimestamps-client`, needed for `anchor external --method ots`
-pip install "forward-qpop[anchor]"
 ```
+
+PyPI 0.1.2 (June 28, 2026) has the ledger (`register`, `update`, `close`, `show`, `verify`) and the
+local anchor (`anchor`, `verify-anchor`). These were added to the repository later and are **not in
+PyPI 0.1.2**: `evalue`, `anchor external`, `verify-external`, the `anchor` extra, and stricter write
+checks (an id is used once; `update` and `close` need one open entry). To get them, install from the
+repository:
+
+```bash
+pip uninstall forward-qpop     # only if you already installed it from PyPI
+pip install "forward-qpop[anchor] @ git+https://github.com/yixingz3/qpop"
+```
+
+The repository still carries the version number 0.1.2, so without the first line pip keeps the PyPI
+copy and reports no error. The `anchor` extra adds `opentimestamps-client`, which
+`anchor external --method ots` needs. Leave `[anchor]` out if you do not use that command.
 
 ## Quickstart
 
@@ -68,11 +80,12 @@ forward-qpop show   ledger.jsonl          # list entries
 forward-qpop anchor ledger.jsonl          # local manifest committing to the head
 forward-qpop verify-anchor ledger.jsonl   # detect any drift since anchoring
 
-# external anchor -- a publicly-dated, append-only submission (WI-19)
+# external anchor -- a publicly-dated, append-only submission (WI-19); not in PyPI 0.1.2
 forward-qpop anchor external ledger.jsonl --method ots   # submit the head digest to OpenTimestamps
 forward-qpop verify-external ledger.jsonl                # detect drift since the external submission
 
-# sequential trigger test (e-value rule) over the ledger (WI-29; defects closed WI-40):
+# sequential trigger test (e-value rule) over the ledger (WI-29; defects closed WI-40);
+# not in PyPI 0.1.2:
 # per-hypothesis anytime-valid under stated assumptions — fixed registered-trigger
 # membership + strict boolean checks (see research/docs/EVALUE_METHODS.md);
 # NO book-wide (across-hypothesis) multiplicity control
@@ -80,7 +93,7 @@ forward-qpop evalue ledger.jsonl --alpha 0.05            # verified full replay;
 forward-qpop evalue ledger.jsonl --json --out report.json  # JSON report, also written to a file
 ```
 
-`anchor external` requires the `anchor` extra (`pip install forward-qpop[anchor]`) and network
+`anchor external` requires the `anchor` extra (see [Install](#install)) and network
 access; a missing `ots` binary or a network failure exits non-zero with a clear message and never
 writes a sidecar that falsely claims success.
 

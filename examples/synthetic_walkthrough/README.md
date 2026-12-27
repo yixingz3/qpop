@@ -98,7 +98,8 @@ the full score decomposition, the tier, and a **frozen e-value commitment**
 ## 6. Monitoring, sequential test, anchor, tamper-evidence [RUNNABLE]
 
 A dated belief update carries `trigger_checks` for **all three registered triggers** (none
-fired); `forward-qpop evalue` replays the ledger in registered fixed-membership mode — all three
+fired); `forward-qpop evalue`
+([in `main`, not in PyPI 0.1.2](../../README.md#what-pypi-has-and-what-needs-main)) replays the ledger in registered fixed-membership mode — all three
 triggers enter the average from step 0 (`n_triggers = 3`), merged e-value 0.4444 vs threshold 20
 → **continue**, the thesis stands. The anchor manifest is written and verified; then the script
 edits one frozen word in a copy of the ledger and shows verification **fail loudly** — the

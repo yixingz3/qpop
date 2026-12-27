@@ -2,7 +2,7 @@
 
 *Forward-Registered, Auditable LLM-Assisted Research: A Reliability Methodology, with a
 Capital-Markets Testbed* — Yixing Zheng (NYU Stern). Source: [`paper.tex`](paper.tex) (v2.1
-revision, 37 pp on branch `paper-v2.1`; the live SSRN version is the 34 pp v2 rev. 8; the
+revision, 37 pp, on `main`; it has been the live SSRN version since July 29, 2026; the
 `arxiv/` copy is the 28 pp v0.1 build — do not upload).
 
 | Venue | Status | Date | Notes |

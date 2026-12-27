@@ -51,8 +51,8 @@ preferred-citation:
   journal: "SSRN preprint"
   url: "https://ssrn.com/abstract=7017500"
   notes: >-
-    Public SSRN preprint, abstract 7017500 (v1 posted 2026-07; v2 revision in
-    preparation). Paper source and version log:
+    Public SSRN preprint, abstract 7017500 (first posted in July 2026; the
+    current version is v2.1, uploaded July 29, 2026). Paper source and version log:
     https://github.com/yixingz3/qpop/tree/main/research/paper. The `version`
     field above is the software package version, which is versioned separately
     from the paper.
